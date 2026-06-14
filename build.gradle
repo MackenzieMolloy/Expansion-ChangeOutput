@@ -9,10 +9,10 @@ version '1.2.2'
 repositories {
     mavenCentral()
     maven {
-        url 'https://repo.extendedclip.com/content/repositories/placeholderapi'
+        url 'https://repo.helpch.at/releases/'
     }
     maven {
-        url 'https://papermc.io/repo/repository/maven-public/'
+        url 'https://repo.papermc.io/repository/maven-public/'
     }
 }
 
@@ -20,7 +20,7 @@ dependencies {
     implementation ('org.jetbrains.kotlin:kotlin-stdlib:1.7.0')
 
     compileOnly 'org.spigotmc:spigot-api:+'
-    compileOnly 'me.clip:placeholderapi:2.10.9'
+    compileOnly 'me.clip:placeholderapi:2.12.2'
 }
 
 compileKotlin {

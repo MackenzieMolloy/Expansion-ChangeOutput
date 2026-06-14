@@ -38,15 +38,13 @@ class ChangeOutputExpansion : PlaceholderExpansion()
             return null
         }
 
-        val parsed = PlaceholderAPI.setBracketPlaceholders(player, params)
-
-        val options = parsed.substringBefore(INPUT_MATCHER).lowercase().split(',')
+        val options = params.substringBefore(INPUT_MATCHER).lowercase().split(',')
         if (options.size > 3) return null
 
-        val input = parsed.substringAfter(INPUT_MATCHER).substringBefore(MATCHER_MATCHER)
-        val matcher = parsed.substringAfter(MATCHER_MATCHER).substringBefore(IFMATCH_MATCHER)
-        val outputIfTrue = parsed.substringAfter(IFMATCH_MATCHER).substringBefore(ELSE_MATCHER)
-        val outputIfFalse = parsed.substringAfter(ELSE_MATCHER)
+        val input = params.substringAfter(INPUT_MATCHER).substringBefore(MATCHER_MATCHER).parseBracketPlaceholders(player)
+        val matcher = params.substringAfter(MATCHER_MATCHER).substringBefore(IFMATCH_MATCHER).parseBracketPlaceholders(player)
+        val outputIfTrue = params.substringAfter(IFMATCH_MATCHER).substringBefore(ELSE_MATCHER).parseBracketPlaceholders(player)
+        val outputIfFalse = params.substringAfter(ELSE_MATCHER).parseBracketPlaceholders(player)
 
         val inputNum = input.toDoubleOrNull() ?: 0.0
         val checkNum = matcher.toDoubleOrNull() ?: 0.0
@@ -89,5 +87,49 @@ class ChangeOutputExpansion : PlaceholderExpansion()
         }
 
         return if (newInput == newMatcher) outputIfTrue else outputIfFalse
+    }
+
+    private fun String.parseBracketPlaceholders(player: OfflinePlayer?): String
+    {
+        val parsed = StringBuilder(this)
+
+        var i = parsed.length - 1
+        while (i >= 0)
+        {
+            val escaped = i != 0 && parsed[i - 1] == '\\'
+            if (escaped)
+            {
+                i -= 2
+                continue
+            }
+
+            if (parsed[i] == '{')
+            {
+                var end = -1
+                var j = i + 2
+                while (j < parsed.length)
+                {
+                    if (parsed[j] == '}' && parsed[j - 1] != '\\')
+                    {
+                        end = j
+                        break
+                    }
+
+                    j++
+                }
+
+                if (end != -1)
+                {
+                    val placeholder = parsed.substring(i, end + 1)
+                    val percentPlaceholder = "%${placeholder.substring(1, placeholder.length - 1)}%"
+                    val replacement = PlaceholderAPI.setPlaceholders(player, percentPlaceholder)
+                    parsed.replace(i, end + 1, replacement)
+                }
+            }
+
+            i--
+        }
+
+        return parsed.toString()
     }
 }
